@@ -24,10 +24,10 @@
         </button>
       </li>
       <li>
-        <a class="option" :href="`mailto:${email}?subject=${encodeURIComponent('Hi Otto')}`" @click="close()">
+        <button type="button" class="option" @click="emailMe">
           <font-awesome-icon icon="envelope" class="icon" aria-hidden="true" />
           <span class="label">Email me</span>
-        </a>
+        </button>
       </li>
       <li v-if="linkedin">
         <a class="option" :href="linkedin" target="_blank" rel="noopener" @click="close()">
@@ -51,7 +51,10 @@
 export default {
   name: "ContactMenu",
   props: {
-    email: { type: String, required: true },
+    // The address is passed in two parts and only put together when someone clicks,
+    // so it never appears as "name@domain" in the page or its data for scrapers to collect.
+    user: { type: String, required: true },
+    domain: { type: String, required: true },
     linkedin: { type: String, default: "" },
     cv: { type: String, default: "" },
     variant: { type: String, default: "nav" },
@@ -103,13 +106,20 @@ export default {
     onOutsideClick(e) {
       if (this.$refs.root && !this.$refs.root.contains(e.target)) this.close();
     },
+    address() {
+      return `${this.user}@${this.domain}`;
+    },
+    emailMe() {
+      this.close();
+      window.location.href = `mailto:${this.address()}?subject=${encodeURIComponent("Hi Otto")}`;
+    },
     async copyEmail() {
       try {
-        await navigator.clipboard.writeText(this.email);
+        await navigator.clipboard.writeText(this.address());
       } catch {
         // Older browsers / non-secure contexts: fall back to a hidden textarea.
         const ta = document.createElement("textarea");
-        ta.value = this.email;
+        ta.value = this.address();
         ta.setAttribute("readonly", "");
         ta.style.position = "absolute";
         ta.style.left = "-9999px";

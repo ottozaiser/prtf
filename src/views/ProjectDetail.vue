@@ -194,13 +194,13 @@
       </section>
 
       <!-- Next step for a recruiter who read to the end -->
-      <aside v-if="settings && settings.contact_email" class="hire" aria-labelledby="hire-title">
+      <aside v-if="settings && settings.contact_user" class="hire" aria-labelledby="hire-title">
         <p id="hire-title" class="hire-title">Hiring a product designer for mobile games?</p>
         <div class="hire-actions">
           <!-- Copy email / Email me / LinkedIn / CV: works for people without a mail app too -->
           <ContactMenu
             variant="hero"
-            :email="settings.contact_email"
+            :user="settings.contact_user" :domain="settings.contact_domain"
             :linkedin="settings.linkedin_url"
             :cv="settings.cv_url"
           />

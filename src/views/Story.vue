@@ -12,7 +12,7 @@
               <a :href="item.song" target="_blank">{{ item.subtitle }}</a>
             </h2>
           </div>
-          <p v-html="item.content"></p>
+          <p v-html="item.content" @click="onContentClick"></p>
           <!-- Last step: the same social links as the home page (on phones and tablets they're in the menu) -->
           <Social v-if="index == steps.length - 1" class="story-social" />
         </div>
@@ -92,6 +92,15 @@ export default {
       });
   },
   methods: {
+    // Email links in the story text carry the address as data-mail="name|domain" (no "@" for scrapers);
+    // the mailto is built only when someone clicks.
+    onContentClick(e) {
+      const a = e.target.closest && e.target.closest("a[data-mail]");
+      if (!a) return;
+      e.preventDefault();
+      const [user, domain] = a.dataset.mail.split("|");
+      window.location.href = `mailto:${user}@${domain}?subject=${encodeURIComponent("Hi!")}`;
+    },
     getBackground(url) {
       var imgUrl = url;
       var bgUrl = imgUrl.split("/");

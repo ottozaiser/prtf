@@ -16,9 +16,9 @@
             <li class="menu-item" v-bind:key="index" v-for="(item, index) in this.homejson.links">
               <!-- Same options as the header's "Get in touch": copy email, email, LinkedIn, CV -->
               <ContactMenu
-                v-if="item.contact && settings && settings.contact_email"
+                v-if="item.contact && settings && settings.contact_user"
                 variant="hero"
-                :email="settings.contact_email"
+                :user="settings.contact_user" :domain="settings.contact_domain"
                 :linkedin="settings.linkedin_url"
                 :cv="settings.cv_url"
               />

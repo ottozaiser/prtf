@@ -97,12 +97,12 @@
     </section>
 
     <!-- The page (and the home page, which ends with it) closes with a next step -->
-    <aside v-if="settings && settings.contact_email" class="hire" aria-labelledby="resume-hire-title">
+    <aside v-if="settings && settings.contact_user" class="hire" aria-labelledby="resume-hire-title">
       <p id="resume-hire-title" class="hire-title">Like what you see? Let’s talk.</p>
       <div class="hire-actions">
         <ContactMenu
           variant="hero"
-          :email="settings.contact_email"
+          :user="settings.contact_user" :domain="settings.contact_domain"
           :linkedin="settings.linkedin_url"
           :cv="settings.cv_url"
         />
