@@ -6,7 +6,25 @@
           <h1 v-html="this.homejson.subtitle"></h1>
         </div>
         <!-- <div class="img" :style="{ backgroundImage: 'url(' + this.homejson.image + ')'}"></div> -->
-        <Lottie :options="defaultOptions" v-on:animCreated="handleAnimation" class="animation" />
+        <!-- Easter egg: tap (or press Enter on) the drawing twice and a speech bubble points to art.otto.ar -->
+        <Lottie
+          :options="defaultOptions"
+          v-on:animCreated="handleAnimation"
+          class="animation"
+          tabindex="0"
+          aria-label="Drawing of Otto waving"
+        />
+        <a
+          v-if="egg.open"
+          ref="egg"
+          class="egg"
+          :style="{ left: egg.x + 'px', top: egg.y + 'px' }"
+          href="https://art.otto.ar"
+          target="_blank"
+          rel="noopener"
+          @keydown.esc="egg.open = false"
+          >Psst… I also draw comics <span aria-hidden="true">→</span></a
+        >
         <div class="content">
           <!-- <progressive-img class="image" :src="this.homejson.image" alt /> -->
           <p v-html="this.homejson.content"></p>
@@ -65,6 +83,7 @@ export default {
       animationData: null,
       defaultOptions: { animationData: this.animationData },
       animationSpeed: 1,
+      egg: { open: false, taps: 0, timer: null, x: 0, y: 0 },
     };
   },
   created: function () {
@@ -107,9 +126,54 @@ export default {
         this.defaultOptions = { animationData: this.animationData };
       });
   },
+  beforeUnmount() {
+    clearTimeout(this.egg.timer);
+    document.removeEventListener("click", this.eggOutside, true);
+    const el = this.$el && this.$el.querySelector && this.$el.querySelector(".animation");
+    if (el) el.removeEventListener("click", this.eggTap);
+  },
   methods: {
+    // Two taps within 700 ms open the bubble where the second tap landed (or near the drawing's
+    // center for keyboard users); a tap anywhere else or Escape closes it.
+    eggTap(e) {
+      clearTimeout(this.egg.timer);
+      this.egg.taps += 1;
+      this.egg.timer = setTimeout(() => (this.egg.taps = 0), 700);
+      if (this.egg.taps < 2) return;
+      this.egg.taps = 0;
+      const home = this.$el.querySelector(".home").getBoundingClientRect();
+      const art = e.currentTarget.getBoundingClientRect();
+      const px = e.clientX || art.left + art.width / 2;
+      const py = e.clientY || art.top + art.height / 3;
+      const width = Math.min(260, home.width - 32);
+      this.egg.x = Math.max(16, Math.min(px - home.left - width / 2, home.width - width - 16));
+      this.egg.y = Math.max(8, py - home.top - 96);
+      this.egg.open = true;
+      // Keyboard users get focus moved into the bubble; taps and clicks leave focus alone.
+      if (e.type === "keydown") this.$nextTick(() => this.$refs.egg && this.$refs.egg.focus());
+      document.addEventListener("click", this.eggOutside, true);
+    },
+    eggOutside(e) {
+      if (this.$refs.egg && this.$refs.egg.contains(e.target)) return;
+      if (e.target.closest && e.target.closest(".animation")) return;
+      this.egg.open = false;
+      document.removeEventListener("click", this.eggOutside, true);
+    },
     handleAnimation: function (anim) {
       this.anim = anim;
+      // Listen on the drawing's own element: listeners written on <Lottie> aren't passed through
+      // to it in this project's Vue setup.
+      const el = this.$el && this.$el.querySelector && this.$el.querySelector(".animation");
+      if (el && !el.dataset.egg) {
+        el.dataset.egg = "1";
+        el.addEventListener("click", this.eggTap);
+        el.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            this.eggTap(e);
+          }
+        });
+      }
     },
 
     stop: function () {
@@ -203,6 +267,69 @@ export default {
   .animation {
     margin-left: -30px !important;
   }
+}
+/* Easter egg bubble, lettered in Otto's own font (loaded only when the bubble appears) */
+@font-face {
+  font-family: "OttoSerif";
+  src: url("/fonts/OttoSerif-Regular.ttf") format("truetype");
+  font-display: swap;
+}
+.animation {
+  cursor: pointer;
+  touch-action: manipulation; /* no double-tap zoom on phones */
+  -webkit-tap-highlight-color: transparent;
+}
+.animation:focus-visible {
+  outline: 2px dashed var(--main-charcoal);
+  outline-offset: 4px;
+}
+.egg {
+  position: absolute;
+  z-index: 5;
+  width: max-content;
+  max-width: min(260px, calc(100% - 32px));
+  padding: 12px 18px;
+  background: #fff;
+  color: var(--main-charcoal);
+  border: 2.5px solid var(--main-charcoal);
+  border-radius: 18px;
+  box-shadow: 4px 4px 0 var(--main-charcoal);
+  font-family: "OttoSerif", "Comic Sans MS", cursive;
+  font-size: 1.35rem;
+  line-height: 1.1;
+  text-transform: uppercase;
+  text-decoration: none;
+  transform: rotate(-3deg);
+  animation: egg-pop 0.25s ease-out;
+}
+.egg::after {
+  /* the bubble's tail, pointing down at the drawing */
+  content: "";
+  position: absolute;
+  left: 32px;
+  bottom: -14px;
+  width: 22px;
+  height: 22px;
+  background: #fff;
+  border-right: 2.5px solid var(--main-charcoal);
+  border-bottom: 2.5px solid var(--main-charcoal);
+  transform: rotate(45deg) skew(12deg, 12deg);
+}
+.egg:hover,
+.egg:focus-visible {
+  background: var(--main-highlight);
+  outline: none;
+}
+.egg:hover::after,
+.egg:focus-visible::after {
+  background: var(--main-highlight);
+}
+@keyframes egg-pop {
+  from { transform: rotate(-3deg) scale(0.6); opacity: 0; }
+  to { transform: rotate(-3deg) scale(1); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .egg { animation: none; }
 }
 .content {
   padding-top: 16px;

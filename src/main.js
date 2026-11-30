@@ -37,3 +37,10 @@ app.use(router);
 
 // mount app
 app.mount("#app");
+
+// A note for whoever opens the developer tools
+console.log(
+  "%cHi, curious one.%c I also draw comics: https://art.otto.ar",
+  "font: bold 14px sans-serif; background: #ffff00; color: #1e2930; padding: 2px 6px;",
+  "font: 14px sans-serif; color: inherit;",
+);
