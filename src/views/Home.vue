@@ -23,7 +23,7 @@
           target="_blank"
           rel="noopener"
           @keydown.esc="egg.open = false"
-          >Psst… I also draw comics <span aria-hidden="true">→</span></a
+          >Psst… I also<br />draw comics</a
         >
         <div class="content">
           <!-- <progressive-img class="image" :src="this.homejson.image" alt /> -->
@@ -145,7 +145,7 @@ export default {
       const art = e.currentTarget.getBoundingClientRect();
       const px = e.clientX || art.left + art.width / 2;
       const py = e.clientY || art.top + art.height / 3;
-      const width = Math.min(260, home.width - 32);
+      const width = Math.min(200, home.width - 32);
       this.egg.x = Math.max(16, Math.min(px - home.left - width / 2, home.width - width - 16));
       this.egg.y = Math.max(8, py - home.top - 96);
       this.egg.open = true;
@@ -286,9 +286,9 @@ export default {
 .egg {
   position: absolute;
   z-index: 5;
-  width: max-content;
-  max-width: min(260px, calc(100% - 32px));
-  padding: 12px 18px;
+  width: max-content; /* two fixed lines, so the bubble hugs the text */
+  white-space: nowrap;
+  padding: 12px 16px;
   background: #fff;
   color: var(--main-charcoal);
   border: 2.5px solid var(--main-charcoal);
@@ -300,7 +300,8 @@ export default {
   text-transform: uppercase;
   text-decoration: none;
   transform: rotate(-3deg);
-  animation: egg-pop 0.25s ease-out;
+  transform-origin: 40px 100%; /* grows out of the tail */
+  animation: egg-pop 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .egg::after {
   /* the bubble's tail, pointing down at the drawing */
@@ -325,8 +326,9 @@ export default {
   background: var(--main-highlight);
 }
 @keyframes egg-pop {
-  from { transform: rotate(-3deg) scale(0.6); opacity: 0; }
-  to { transform: rotate(-3deg) scale(1); opacity: 1; }
+  from { transform: translateY(10px) rotate(-6deg) scale(0.85); opacity: 0; }
+  60% { opacity: 1; }
+  to { transform: translateY(0) rotate(-3deg) scale(1); opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
   .egg { animation: none; }
