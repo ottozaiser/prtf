@@ -42,6 +42,11 @@
 
   header { display: flex; flex-direction: column; gap: 18px; }
   .kicker { margin: 0; font-weight: 600; font-size: 0.85rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+  .topline { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .langs { display: flex; gap: 2px; }
+  .langs a { display: inline-flex; align-items: center; justify-content: center; min-width: 40px; min-height: 40px; padding: 0 6px; font-weight: 600; font-size: 0.85rem; letter-spacing: 0.06em; text-decoration: none; color: var(--muted); border: 2px solid transparent; }
+  .langs a:hover { color: var(--ink); border-color: var(--ink); }
+  .langs a[aria-current="true"] { color: var(--ink); background: var(--hl); border-color: var(--ink); }
   .intro { margin: 0; font-size: 1.15rem; max-width: 620px; }
   /* Tab menu: sticky under the header, one section visible at a time */
   nav.menu {
@@ -90,7 +95,7 @@
   @media (max-width: 520px) {
     .covers img { height: 88px; }
     nav.menu .long, nav.menu .full { display: none; }
-    nav.menu a { padding: 8px 10px; }
+    nav.menu a { padding: 8px 8px; }
     ul.list li { grid-template-columns: 1fr; }
     .year { color: var(--muted); font-size: 0.9rem; }
   }
@@ -168,7 +173,14 @@
 <body>
 <div class="wrap">
   <header>
-    <p class="kicker">Comics · Drawings · Scripts</p>
+    <div class="topline">
+      <p class="kicker">Comics · Drawings · Scripts</p>
+      <nav class="langs" aria-label="Language">
+        <a href="?lang=en" hreflang="en" lang="en" data-lang="en">EN</a>
+        <a href="?lang=es" hreflang="es" lang="es" data-lang="es">ES</a>
+        <a href="?lang=fr" hreflang="fr" lang="fr" data-lang="fr">FR</a>
+      </nav>
+    </div>
     <h1><span class="hl">Otto</span> Zaiser</h1>
     <p class="intro">I draw and write comics. Since 2007, my work has appeared in my own books, in anthologies and in magazines in Argentina, Uruguay and Colombia, and in exhibitions from Buenos Aires to Moscow.</p>
   </header>
@@ -289,6 +301,7 @@
 </div>
 <script>
 
+  var LANG = "en";
   // Comics: the magazine index and the reader. Pages live in comics/, thumbnails in comics/thumbs/.
   var STORIES = [
     { id: "clandestina", title: "Clandestina", pages: ["clandestina-1", "clandestina-2"], size: [639, 841], kind: "wide", thumb: "clandestina" },
@@ -305,13 +318,16 @@
   ];
 
   function pagesLabel(s) {
-    if (s.kind === "strip") return s.pages.length + " panels";
-    return s.pages.length === 1 ? "1 page" : s.pages.length + " pages";
+    var n = s.pages.length;
+    if (s.kind === "strip") return n + " " + ({ en: "panels", es: "viñetas", fr: "dessins" })[LANG];
+    if (n === 1) return ({ en: "1 page", es: "1 página", fr: "1 page" })[LANG];
+    return n + " " + ({ en: "pages", es: "páginas", fr: "pages" })[LANG];
   }
 
-  (function buildIndex() {
+  function buildIndex() {
     var grid = document.getElementById("mag-grid");
-    document.getElementById("mag-count").textContent = STORIES.length + " stories";
+    grid.innerHTML = "";
+    document.getElementById("mag-count").textContent = STORIES.length + " " + ({ en: "stories", es: "historias", fr: "histoires" })[LANG];
     STORIES.forEach(function (s, i) {
       var b = document.createElement("button");
       b.type = "button";
@@ -325,12 +341,12 @@
       b.innerHTML =
         '<span class="art">' + imgs + '<span class="num" aria-hidden="true">' + num + "</span></span>" +
         '<span class="t">' + s.title + "</span>" +
-        '<span class="meta">' + (s.sub ? s.sub + " · " : "") + pagesLabel(s) + "</span>";
-      b.setAttribute("aria-label", "Read " + s.title + ", " + pagesLabel(s));
+        '<span class="meta">' + (s.sub ? T(s.sub) + " · " : "") + pagesLabel(s) + "</span>";
+      b.setAttribute("aria-label", ({ en: "Read ", es: "Leer ", fr: "Lire " })[LANG] + s.title + ", " + pagesLabel(s));
       b.addEventListener("click", function () { location.hash = "comics/" + s.id; });
       grid.appendChild(b);
     });
-  })();
+  }
 
   var Reader = (function () {
     var el = document.getElementById("reader");
@@ -356,11 +372,11 @@
       var pages = v[view];
       stage.style.setProperty("--dir", (dir || 0) * 24 + "px");
       stage.className = "stage" + (pages.length > 1 ? " spread" : "");
-      stage.innerHTML = '<button type="button" class="nav prev" aria-label="Previous page">←</button>' +
+      stage.innerHTML = '<button type="button" class="nav prev" aria-label="' + T("Previous page") + '">←</button>' +
         pages.map(function (p, i) {
-          return '<img src="comics/' + p + '.jpg" alt="' + story.title + ", page " + (story.pages.indexOf(p) + 1) + '" width="' + story.size[0] + '" height="' + story.size[1] + '">';
+          return '<img src="comics/' + p + '.jpg" alt="' + story.title + ", " + ({ en: "page", es: "página", fr: "page" })[LANG] + " " + (story.pages.indexOf(p) + 1) + '" width="' + story.size[0] + '" height="' + story.size[1] + '">';
         }).join("") +
-        '<button type="button" class="nav next" aria-label="Next page">→</button>';
+        '<button type="button" class="nav next" aria-label="' + T("Next page") + '">→</button>';
       stage.querySelector(".prev").onclick = function () { go(-1); };
       stage.querySelector(".next").onclick = function () { go(1); };
       var first = story.pages.indexOf(pages[0]) + 1, last = story.pages.indexOf(pages[pages.length - 1]) + 1;
@@ -372,8 +388,8 @@
       var nextStory = STORIES[(idx + 1) % STORIES.length];
       stage.querySelector(".prev").disabled = view === 0 && idx === 0;
       foot.innerHTML = atEnd
-        ? '<button type="button" id="reader-next-story">Next: ' + nextStory.title + ' →</button>'
-        : '<button type="button" id="reader-next-page">Next page →</button>';
+        ? '<button type="button" id="reader-next-story">' + ({ en: "Next: ", es: "Siguiente: ", fr: "Suivante : " })[LANG] + nextStory.title + ' →</button>'
+        : '<button type="button" id="reader-next-page">' + T("Next page") + ' →</button>';
       var nb = foot.querySelector("button");
       nb.onclick = function () { go(1); };
       // Warm the cache for the next view
@@ -431,7 +447,85 @@
       if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) go(dx < 0 ? 1 : -1);
     }, { passive: true });
     window.addEventListener("resize", function () { if (!el.hidden) render(0); });
-    return { open: open, close: close };
+    return { open: open, close: close, refresh: function () { if (!el.hidden) render(0); } };
+  })();
+
+
+  // ---------- Language: EN (as written) / ES / FR ----------
+  // Text and labels are looked up by their English text; the English is kept, so switching back is exact.
+  var I18N = {"Comics · Drawings · Scripts": {"es": "Historietas · Dibujos · Guiones", "fr": "Bandes dessinées · Dessins · Scénarios"}, "I draw and write comics. Since 2007, my work has appeared in my own books, in anthologies and in magazines in Argentina, Uruguay and Colombia, and in exhibitions from Buenos Aires to Moscow.": {"es": "Dibujo y escribo historietas. Desde 2007, mi trabajo se publicó en mis propios libros, en antologías y en revistas de Argentina, Uruguay y Colombia, y se expuso de Buenos Aires a Moscú.", "fr": "Je dessine et j’écris des bandes dessinées. Depuis 2007, mon travail a été publié dans mes propres livres, dans des anthologies et dans des revues en Argentine, en Uruguay et en Colombie, et exposé de Buenos Aires à Moscou."}, "Sections": {"es": "Secciones", "fr": "Sections"}, "Language": {"es": "Idioma", "fr": "Langue"}, "Comics": {"es": "Historietas", "fr": "BD"}, "Publications": {"es": "Publicaciones", "fr": "Publications"}, "Events": {"es": "Eventos", "fr": "Événements"}, "Follow on Instagram (opens in a new tab)": {"es": "Seguime en Instagram (se abre en otra pestaña)", "fr": "Suivez-moi sur Instagram (s’ouvre dans un nouvel onglet)"}, "Follow on": {"es": "Seguime en", "fr": "Suivre sur"}, "Short comics I wrote and drew. Pick one to read it.": {"es": "Historietas cortas que escribí y dibujé. Elegí una para leerla.", "fr": "Des bandes dessinées courtes que j’ai écrites et dessinées. Choisissez-en une pour la lire."}, "Short stories · Fables · Panels": {"es": "Historias cortas · Fábulas · Viñetas", "fr": "Histoires courtes · Fables · Dessins"}, "Books and fanzines": {"es": "Libros y fanzines", "fr": "Livres et fanzines"}, "· Self-published": {"es": "· Autoedición", "fr": "· Autoédition"}, "Script": {"es": "Guion", "fr": "Scénario"}, "· Editorial Burlesque, Argentina": {"es": "· Editorial Burlesque, Argentina", "fr": "· Editorial Burlesque, Argentine"}, "· Self-published, Argentina": {"es": "· Autoedición, Argentina", "fr": "· Autoédition, Argentine"}, "Anthologies": {"es": "Antologías", "fr": "Anthologies"}, "· First, second and third annuals, Editorial La Maroma, Argentina": {"es": "· Primer, segundo y tercer anuario, Editorial La Maroma, Argentina", "fr": "· Premier, deuxième et troisième annuaires, Editorial La Maroma, Argentine"}, "· Editorial Mafia, risograph, Argentina": {"es": "· Editorial Mafia, risografía, Argentina", "fr": "· Editorial Mafia, risographie, Argentine"}, "· Centro Cultural España Córdoba, Argentina": {"es": "· Centro Cultural España Córdoba, Argentina", "fr": "· Centro Cultural España Córdoba, Argentine"}, "· Editorial Mojito, Argentina and Uruguay": {"es": "· Editorial Mojito, Argentina y Uruguay", "fr": "· Editorial Mojito, Argentine et Uruguay"}, "· Editorial LocoRabia, Argentina": {"es": "· Editorial LocoRabia, Argentina", "fr": "· Editorial LocoRabia, Argentine"}, "· Abajo Ediciones, Argentina": {"es": "· Abajo Ediciones, Argentina", "fr": "· Abajo Ediciones, Argentine"}, "Magazines": {"es": "Revistas", "fr": "Revues"}, "· Third era, volumes 1, 2, 4, 5, 6, 7 and 8, Argentina": {"es": "· Tercera etapa, volúmenes 1, 2, 4, 5, 6, 7 y 8, Argentina", "fr": "· Troisième époque, volumes 1, 2, 4, 5, 6, 7 et 8, Argentine"}, "· Second era, issues 37 and 100, Argentina": {"es": "· Segunda etapa, números 37 y 100, Argentina", "fr": "· Deuxième époque, numéros 37 et 100, Argentine"}, "· Issue 1, Editorial La Calor, Argentina": {"es": "· Número 1, Editorial La Calor, Argentina", "fr": "· Numéro 1, Editorial La Calor, Argentine"}, "· Colombia": {"es": "· Colombia", "fr": "· Colombie"}, "· Issue 3, Argentina": {"es": "· Número 3, Argentina", "fr": "· Numéro 3, Argentine"}, "· Issues 8, 15 and 16, Colombia": {"es": "· Números 8, 15 y 16, Colombia", "fr": "· Numéros 8, 15 et 16, Colombie"}, "· Issues 5, 6 and 7, Argentina": {"es": "· Números 5, 6 y 7, Argentina", "fr": "· Numéros 5, 6 et 7, Argentine"}, "· Issue 1, Colombia": {"es": "· Número 1, Colombia", "fr": "· Numéro 1, Colombie"}, "· Issue 9, Editorial Guacho, Uruguay": {"es": "· Número 9, Editorial Guacho, Uruguay", "fr": "· Numéro 9, Editorial Guacho, Uruguay"}, "Covers": {"es": "Tapas", "fr": "Couvertures"}, "· Argentina": {"es": "· Argentina", "fr": "· Argentine"}, "Cover": {"es": "Tapa", "fr": "Couverture"}, "Webcomics": {"es": "Historietas web", "fr": "BD en ligne"}, "· Weekly, Argentina": {"es": "· Semanal, Argentina", "fr": "· Hebdomadaire, Argentine"}, "Festivals": {"es": "Festivales", "fr": "Festivals"}, ", exhibitions and talks": {"es": ", muestras y charlas", "fr": ", expositions et conférences"}, "Talk on humor and sarcasm online": {"es": "Charla sobre humor y sarcasmo en internet", "fr": "Conférence sur l’humour et le sarcasme en ligne"}, "“EAMEO y Alegría: humor and sarcasm online”": {"es": "“EAMEO y Alegría: humor y sarcasmo online”", "fr": "« EAMEO y Alegría : humour et sarcasme en ligne »"}, "· Universidad de Quilmes, Argentina": {"es": "· Universidad de Quilmes, Argentina", "fr": "· Universidad de Quilmes, Argentine"}, "· Group exhibition, 6th Feria del Libro y la Revista, Universidad de Quilmes": {"es": "· Muestra colectiva, 6.ª Feria del Libro y la Revista, Universidad de Quilmes", "fr": "· Exposition collective, 6e Feria del Libro y la Revista, Universidad de Quilmes"}, "· Group exhibition, Punc, Argentina": {"es": "· Muestra colectiva, Punc, Argentina", "fr": "· Exposition collective, Punc, Argentine"}, "Guest, Verano de Emociones": {"es": "Invitado, Verano de Emociones", "fr": "Invité, Verano de Emociones"}, "· Mar del Plata, Argentina. Talk on the “Leer es futuro” book collection": {"es": "· Mar del Plata, Argentina. Charla sobre la colección de libros “Leer es futuro”", "fr": "· Mar del Plata, Argentine. Conférence sur la collection de livres « Leer es futuro »"}, "Talk on comics publishing in Argentina": {"es": "Charla sobre la edición de historietas en Argentina", "fr": "Conférence sur l’édition de bande dessinée en Argentine"}, "· Rights & Licensing, Angoulême International Comics Festival, France": {"es": "· Rights & Licensing, Festival Internacional de Historieta de Angulema, Francia", "fr": "· Rights & Licensing, Festival international de la bande dessinée d’Angoulême, France"}, "· Group portrait exhibition, La Tribu, Argentina": {"es": "· Muestra colectiva de retratos, La Tribu, Argentina", "fr": "· Exposition collective de portraits, La Tribu, Argentine"}, "· Live drawing, La Calor, Argentina": {"es": "· Dibujo en vivo, La Calor, Argentina", "fr": "· Dessin en direct, La Calor, Argentine"}, "· Ciudad Emergente, 6th edition, Argentina": {"es": "· Ciudad Emergente, 6.ª edición, Argentina", "fr": "· Ciudad Emergente, 6e édition, Argentine"}, "· 25th anniversary of the Facultad de Ciencias Sociales, Universidad de Buenos Aires": {"es": "· 25.º aniversario de la Facultad de Ciencias Sociales, Universidad de Buenos Aires", "fr": "· 25e anniversaire de la Facultad de Ciencias Sociales, Universidad de Buenos Aires"}, "Guest, Entreviñetas comics festival": {"es": "Invitado, festival de historieta Entreviñetas", "fr": "Invité, festival de bande dessinée Entreviñetas"}, "· Colombia. Live drawing at El Parche gallery and Biblos bookshop (Bogotá); talks “Comics in Latin America” at the Luis Ángel Arango library (Bogotá) and “Strokes evidence: new comics in Latin America” at Universidad del Tolima (Ibagué); group exhibition “Arriving in one piece” and workshops on comics for children and zines (Armenia)": {"es": "· Colombia. Dibujo en vivo en la galería El Parche y la librería Biblos (Bogotá); charlas “Historieta en América Latina” en la Biblioteca Luis Ángel Arango (Bogotá) y “Evidencia del trazo: nueva historieta latinoamericana” en la Universidad del Tolima (Ibagué); muestra colectiva “Llegar en una pieza” y talleres de historieta para chicos y de fanzines (Armenia)", "fr": "· Colombie. Dessin en direct à la galerie El Parche et à la librairie Biblos (Bogotá) ; conférences « La bande dessinée en Amérique latine » à la bibliothèque Luis Ángel Arango (Bogotá) et « L’évidence du trait : nouvelle bande dessinée latino-américaine » à l’Universidad del Tolima (Ibagué) ; exposition collective « Arriver en un seul morceau » et ateliers de bande dessinée pour enfants et de fanzines (Armenia)"}, "Guest, Tinta Nakuy festival": {"es": "Invitado, festival Tinta Nakuy", "fr": "Invité, festival Tinta Nakuy"}, "· Tucumán, Argentina. Group exhibition “Danger Four” at Bar Playa Girón and talk “Funny comics” at Centro Cultural Eugenio Virla": {"es": "· Tucumán, Argentina. Muestra colectiva “Danger Four” en el Bar Playa Girón y charla “Historietas de humor” en el Centro Cultural Eugenio Virla", "fr": "· Tucumán, Argentine. Exposition collective « Danger Four » au Bar Playa Girón et conférence « La BD d’humour » au Centro Cultural Eugenio Virla"}, "Guest, Viñetas con Altura festival": {"es": "Invitado, festival Viñetas con Altura", "fr": "Invité, festival Viñetas con Altura"}, "· Bolivia. Talk “Autobiography comics”": {"es": "· Bolivia. Charla “Historieta autobiográfica”", "fr": "· Bolivie. Conférence « La bande dessinée autobiographique »"}, "“The comic artist with more future that won’t make it”": {"es": "“El historietista con más futuro que no va a llegar”", "fr": "« L’auteur de BD le plus prometteur qui ne percera pas »"}, "· Group exhibition, Cultura Islas Malvinas (La Plata) and Centro de Exposiciones Contemporáneas (Rosario), Argentina": {"es": "· Muestra colectiva, Cultura Islas Malvinas (La Plata) y Centro de Exposiciones Contemporáneas (Rosario), Argentina", "fr": "· Exposition collective, Cultura Islas Malvinas (La Plata) et Centro de Exposiciones Contemporáneas (Rosario), Argentine"}, "“Selection of Argentine comics”": {"es": "“Selección de historieta argentina”", "fr": "« Sélection de bande dessinée argentine »"}, "· Group exhibition, 10th KomMissia festival, M’ARS Contemporary Art Centre, Moscow": {"es": "· Muestra colectiva, 10.º festival KomMissia, Centro de Arte Contemporáneo M’ARS, Moscú", "fr": "· Exposition collective, 10e festival KomMissia, centre d’art contemporain M’ARS, Moscou"}, "“Latin America comics”": {"es": "“Historieta latinoamericana”", "fr": "« Bande dessinée latino-américaine »"}, "· Group exhibition, Viñetas Sueltas festival, Buenos Aires": {"es": "· Muestra colectiva, festival Viñetas Sueltas, Buenos Aires", "fr": "· Exposition collective, festival Viñetas Sueltas, Buenos Aires"}, "Design portfolio: otto.ar": {"es": "Portfolio de diseño: otto.ar", "fr": "Portfolio de design : otto.ar"}, "Full size": {"es": "Tamaño completo", "fr": "Taille réelle"}, "Open this page at full size": {"es": "Abrir esta página en tamaño completo", "fr": "Ouvrir cette page en taille réelle"}, "Close the reader": {"es": "Cerrar el lector", "fr": "Fermer la liseuse"}, "Previous page": {"es": "Página anterior", "fr": "Page précédente"}, "Next page": {"es": "Página siguiente", "fr": "Page suivante"}, "Based on a story by Norm Macdonald": {"es": "Basada en un cuento de Norm Macdonald", "fr": "D’après une histoire de Norm Macdonald"}, "A series of single panels": {"es": "Una serie de viñetas sueltas", "fr": "Une série de dessins uniques"}, "Otto Zaiser – Comics and drawings": {"es": "Otto Zaiser – Historietas y dibujos", "fr": "Otto Zaiser – Bandes dessinées et dessins"}};
+  var LANGS = ["en", "es", "fr"];
+  function T(en) { return LANG === "en" || !I18N[en] ? en : I18N[en][LANG]; }
+  function coverAlt(en) {
+    // "Cover of …" alt texts: translate the frame, keep the title
+    var m = en.match(/^Cover (of|art for) (.*)$/);
+    if (!m) return T(en);
+    if (LANG === "en") return en;
+    var es = LANG === "es";
+    var rest = m[2]
+      .replace(/, third era, volume (\d+)/, es ? ", tercera etapa, volumen $1" : ", troisième époque, volume $1")
+      .replace(/, (first|second|third) annual/, function (_, n) {
+        return es ? { first: ", primer anuario", second: ", segundo anuario", third: ", tercer anuario" }[n]
+                  : { first: ", premier annuaire", second: ", deuxième annuaire", third: ", troisième annuaire" }[n];
+      })
+      .replace(/: stenciled logo on cardboard/, es ? ": logo en esténcil sobre cartón" : " : logo au pochoir sur carton");
+    if (m[1] === "art for") return (es ? "Arte de tapa de " : "Illustration de couverture de ") + rest;
+    return (es ? "Tapa de " : "Couverture de ") + rest;
+  }
+  var textNodes = null;
+  function collect() {
+    textNodes = [];
+    [document.querySelector(".wrap"), document.getElementById("reader")].forEach(function (root) {
+      var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+      var n;
+      while ((n = w.nextNode())) {
+        if (n.parentNode.closest("#mag-grid, #reader-stage, #reader-foot, #reader-title, #reader-count, #mag-count")) continue;
+        var key = n.nodeValue.replace(/\s+/g, " ").trim();
+        if (I18N[key]) textNodes.push({ node: n, en: n.nodeValue, key: key });
+      }
+    });
+    document.querySelectorAll("[aria-label], [alt], [title]").forEach(function (el) {
+      if (el.closest("#mag-grid, #reader-stage, #reader-foot")) return;
+      ["aria-label", "alt", "title"].forEach(function (a) {
+        if (el.hasAttribute(a) && !el.hasAttribute("data-en-" + a)) el.setAttribute("data-en-" + a, el.getAttribute(a));
+      });
+    });
+  }
+  function setLang(lang, save) {
+    if (LANGS.indexOf(lang) < 0) lang = "en";
+    LANG = lang;
+    if (!textNodes) collect();
+    document.documentElement.lang = lang;
+    textNodes.forEach(function (t) {
+      t.node.nodeValue = lang === "en" ? t.en : t.en.replace(t.key, I18N[t.key][lang]);
+    });
+    document.querySelectorAll("[data-en-aria-label], [data-en-alt], [data-en-title]").forEach(function (el) {
+      ["aria-label", "alt", "title"].forEach(function (a) {
+        var en = el.getAttribute("data-en-" + a);
+        if (en !== null) el.setAttribute(a, a === "alt" ? coverAlt(en) : T(en));
+      });
+    });
+    document.title = T("Otto Zaiser – Comics and drawings");
+    document.querySelectorAll(".langs a").forEach(function (a) {
+      a.setAttribute("aria-current", a.getAttribute("data-lang") === lang ? "true" : "false");
+    });
+    buildIndex();
+    Reader.refresh();
+    if (save) {
+      try { localStorage.setItem("art-lang", lang); } catch (e) {}
+      var url = new URL(location.href);
+      if (lang === "en") url.searchParams.delete("lang"); else url.searchParams.set("lang", lang);
+      history.replaceState(null, "", url.pathname + url.search + location.hash);
+    }
+  }
+  document.querySelectorAll(".langs a").forEach(function (a) {
+    a.addEventListener("click", function (e) { e.preventDefault(); setLang(a.getAttribute("data-lang"), true); });
+  });
+  (function () {
+    var q = new URLSearchParams(location.search).get("lang");
+    var saved = null;
+    try { saved = localStorage.getItem("art-lang"); } catch (e) {}
+    setLang(q || saved || "en", false);
   })();
 
   // Tabs: show only the section named in the address; without JavaScript, all sections show.
