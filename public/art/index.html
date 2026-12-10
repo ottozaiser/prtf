@@ -57,6 +57,8 @@
   nav.menu a:hover { border-color: var(--ink); }
   nav.menu a[aria-current="page"] { background: var(--hl); border-color: var(--ink); }
   nav.menu a.ig { margin-left: auto; }
+  nav.menu .short { display: none; }
+  @media (max-width: 520px) { nav.menu .short { display: inline; } }
   .tabs-on section:not(.active) { display: none; }
   nav.menu ~ section { margin-top: -28px; }
   .btn {
@@ -87,9 +89,73 @@
 
   @media (max-width: 520px) {
     .covers img { height: 88px; }
-    nav.menu .long { display: none; }
+    nav.menu .long, nav.menu .full { display: none; }
+    nav.menu a { padding: 8px 10px; }
     ul.list li { grid-template-columns: 1fr; }
     .year { color: var(--muted); font-size: 0.9rem; }
+  }
+  /* ---------- Comics: a magazine index and a page-by-page reader ---------- */
+  .mag-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; }
+  .mag-rule { display: flex; justify-content: space-between; gap: 12px; border-top: 2px solid var(--ink); border-bottom: 1px solid var(--ink); padding: 6px 0; font-size: 0.78rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; }
+  .mag-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 28px 24px; }
+  .story { grid-column: span 2; display: flex; flex-direction: column; gap: 10px; text-align: left; font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+  .story.wide { grid-column: span 3; }
+  .story.wider { grid-column: span 4; }
+  .story.feature { grid-column: span 4; grid-row: span 2; }
+  .story.strip { grid-column: 1 / -1; }
+  .story .art { position: relative; display: block; border: 2px solid var(--ink); box-shadow: 5px 5px 0 var(--ink); background: #fff; overflow: hidden; aspect-ratio: 4 / 5; transition: transform 0.2s ease, box-shadow 0.2s ease; }
+  .story.wide .art { aspect-ratio: 3 / 2; }
+  .story.feature .art { aspect-ratio: auto; flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 0; min-height: 0; }
+  .story.feature .art img + img { border-left: 2px solid var(--ink); }
+  .story.strip .art { aspect-ratio: auto; display: grid; grid-template-columns: repeat(9, 1fr); }
+  .story.strip .art img + img { border-left: 2px solid var(--ink); }
+  .story .art img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center top; }
+  .story.strip .art img { aspect-ratio: 1; }
+  .story:hover .art, .story:focus-visible .art { transform: translate(-2px, -2px); box-shadow: 7px 7px 0 var(--ink); }
+  .story:focus-visible { outline: none; }
+  .story:focus-visible .art { outline: 3px solid var(--ink); outline-offset: 4px; }
+  .story .num { position: absolute; top: 10px; left: 10px; background: var(--hl); border: 2px solid var(--ink); font-family: var(--display); font-size: 1.15rem; line-height: 1; padding: 6px 8px 4px; }
+  .story .t { font-family: var(--display); text-transform: uppercase; letter-spacing: 0.02em; font-size: 1.55rem; line-height: 1.05; }
+  .story.feature .t { font-size: 2.4rem; }
+  .story .meta { font-size: 0.85rem; color: var(--muted); margin-top: -4px; }
+
+  .reader { position: fixed; inset: 0; z-index: 50; background: #121212; color: #f3f1ea; display: grid; grid-template-rows: auto 1fr auto; }
+  .reader[hidden] { display: none; }
+  .reader .bar { display: flex; align-items: center; gap: 12px; padding: calc(10px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) 10px max(16px, env(safe-area-inset-left, 0px)); }
+  .reader .rt { font-family: var(--display); text-transform: uppercase; font-size: 1.35rem; line-height: 1; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .reader .count { font-size: 0.85rem; font-variant-numeric: tabular-nums; color: #b9b6ad; }
+  .reader button, .reader a.rbtn { min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; background: none; color: inherit; border: 2px solid #f3f1ea; font: inherit; font-weight: 600; cursor: pointer; text-decoration: none; padding: 0 12px; }
+  .reader button:hover, .reader a.rbtn:hover { background: var(--hl); color: var(--ink); border-color: var(--hl); }
+  .reader button:focus-visible, .reader a.rbtn:focus-visible { outline: 3px solid var(--hl); outline-offset: 2px; }
+  .reader .stage { position: relative; display: flex; align-items: center; justify-content: center; gap: 4px; padding: 0 64px; min-height: 0; overflow: hidden; touch-action: pan-y pinch-zoom; }
+  .reader .stage img { display: block; max-height: 100%; max-width: 100%; object-fit: contain; background: #fff; box-shadow: 0 10px 40px rgba(0,0,0,0.5); animation: page-in 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
+  .reader .stage.spread img { max-width: calc(50% - 2px); }
+  .reader .nav { position: absolute; top: 50%; transform: translateY(-50%); border-radius: 0; background: rgba(18,18,18,0.6); }
+  .reader .nav.prev { left: 10px; }
+  .reader .nav.next { right: 10px; }
+  .reader .nav[disabled] { opacity: 0.25; cursor: default; }
+  .reader .foot { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; padding: 10px 16px calc(12px + env(safe-area-inset-bottom, 0px)); min-height: 64px; }
+  .reader .foot .hint { font-size: 0.82rem; color: #b9b6ad; }
+  @keyframes page-in { from { opacity: 0; transform: translateX(var(--dir, 16px)); } to { opacity: 1; transform: none; } }
+  body.reading { overflow: hidden; }
+
+  @media (max-width: 760px) {
+    .mag-grid { grid-template-columns: repeat(2, 1fr); gap: 22px 16px; }
+    .story, .story.wide { grid-column: span 1; }
+    .story.wide, .story.wider { grid-column: span 2; }
+    .story.feature { grid-column: span 2; grid-row: auto; }
+    .story.feature .art { aspect-ratio: 8 / 5.6; }
+    .story.strip .art { grid-template-columns: repeat(3, 1fr); }
+    .story.strip .art img:nth-child(n+4) { border-top: 2px solid var(--ink); }
+    .story.strip .art img:nth-child(3n+1) { border-left: 0; }
+    .story .t { font-size: 1.3rem; }
+    .story.feature .t { font-size: 1.9rem; }
+    .reader .stage { padding: 0 8px; }
+    .reader .nav { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .story .art { transition: none; }
+    .reader .stage img { animation: none; }
   }
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 </style>
@@ -103,11 +169,21 @@
   </header>
 
   <nav class="menu" aria-label="Sections">
+    <a href="#comics">Comics</a>
     <a href="#publications">Publications</a>
     <a href="#events">Events</a>
-    <a class="ig" href="https://www.instagram.com/ottodibujo/" target="_blank" rel="noopener"><span class="long">Follow on&nbsp;</span>Instagram <span aria-hidden="true">↗</span></a>
+    <a class="ig" href="https://www.instagram.com/ottodibujo/" target="_blank" rel="noopener" aria-label="Follow on Instagram (opens in a new tab)"><span class="long">Follow on&nbsp;</span><span class="full">Instagram</span><span class="short" aria-hidden="true">IG</span> <span aria-hidden="true">↗</span></a>
   </nav>
 
+
+  <section id="tab-comics" aria-labelledby="comics-title">
+    <div class="mag-head">
+      <h2 id="comics-title"><span class="hl">Comics</span></h2>
+      <p class="lede">Short comics I wrote and drew. Pick one to read it.</p>
+    </div>
+    <div class="mag-rule" aria-hidden="true"><span>Otto Zaiser</span><span>Short stories · Fables · Panels</span><span id="mag-count"></span></div>
+    <div class="mag-grid" id="mag-grid"></div>
+  </section>
 
   <section id="tab-publications" aria-labelledby="publications-title">
     <h2 id="publications-title"><span class="hl">Publications</span></h2>
@@ -196,15 +272,177 @@
     <a href="https://www.instagram.com/ottodibujo/" target="_blank" rel="noopener">Instagram</a>
   </footer>
 </div>
+<div class="reader" id="reader" role="dialog" aria-modal="true" aria-labelledby="reader-title" hidden>
+  <div class="bar">
+    <span class="rt" id="reader-title"></span>
+    <span class="count" id="reader-count" aria-live="polite"></span>
+    <a class="rbtn" id="reader-full" href="#" target="_blank" rel="noopener" title="Open this page at full size">Full size</a>
+    <button type="button" id="reader-close" aria-label="Close the reader">✕</button>
+  </div>
+  <div class="stage" id="reader-stage"></div>
+  <div class="foot" id="reader-foot"></div>
+</div>
 <script>
-  // Tabs: show only the section named in the address; without JavaScript, all three show.
+
+  // Comics: the magazine index and the reader. Pages live in comics/, thumbnails in comics/thumbs/.
+  var STORIES = [
+    { id: "trapito", title: "Trapito", sub: "Una fábula de Otto", pages: ["trapito-1", "trapito-2"], size: [800, 1132], kind: "feature" },
+    { id: "futbol", title: "La dialéctica del fútbol", pages: ["futbol-1"], size: [1200, 1697] },
+    { id: "hikikomori", title: "Hikikomori", pages: ["hikikomori-1"], size: [1000, 1273] },
+    { id: "polilla", title: "La polilla", sub: "Based on a story by Norm Macdonald", pages: ["polilla-1"], size: [1000, 1272] },
+    { id: "sinecdoque", title: "Sinécdoque", pages: ["sinecdoque-1"], size: [1000, 1286] },
+    { id: "shlimazel", title: "Shlimazel", pages: ["shlimazel-1"], size: [1000, 1286] },
+    { id: "zorra", title: "La zorra y las uvas", pages: ["zorra-1", "zorra-2"], size: [1280, 1646] },
+    { id: "clandestina", title: "Clandestina", pages: ["clandestina-1"], size: [1280, 842], kind: "wide wider" },
+    { id: "el-pasado", title: "El pasado está lleno y vacío", pages: ["el-pasado-1"], size: [1280, 853], kind: "wide" },
+    { id: "darude", title: "Darude Sandstorm", pages: ["darude-sandstorm-1"], size: [1280, 824], kind: "wide" },
+    { id: "influencer", title: "Influencer", sub: "A series of single panels", pages: ["influencer-1", "influencer-2", "influencer-3", "influencer-4", "influencer-5", "influencer-6", "influencer-7", "influencer-8", "influencer-9"], size: [960, 960], kind: "strip" }
+  ];
+
+  function pagesLabel(s) {
+    if (s.kind === "strip") return s.pages.length + " panels";
+    return s.pages.length === 1 ? "1 page" : s.pages.length + " pages";
+  }
+
+  (function buildIndex() {
+    var grid = document.getElementById("mag-grid");
+    document.getElementById("mag-count").textContent = STORIES.length + " stories";
+    STORIES.forEach(function (s, i) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "story" + (s.kind ? " " + s.kind : "");
+      var thumbs = s.kind === "feature" || s.kind === "strip" ? s.pages : [s.pages[0]];
+      var imgs = thumbs.map(function (p) {
+        return '<img src="comics/thumbs/' + p + '.jpg" alt="" loading="lazy">';
+      }).join("");
+      var num = String(i + 1).padStart(2, "0");
+      b.innerHTML =
+        '<span class="art">' + imgs + '<span class="num" aria-hidden="true">' + num + "</span></span>" +
+        '<span class="t">' + s.title + "</span>" +
+        '<span class="meta">' + (s.sub ? s.sub + " · " : "") + pagesLabel(s) + "</span>";
+      b.setAttribute("aria-label", "Read " + s.title + ", " + pagesLabel(s));
+      b.addEventListener("click", function () { location.hash = "comics/" + s.id; });
+      grid.appendChild(b);
+    });
+  })();
+
+  var Reader = (function () {
+    var el = document.getElementById("reader");
+    var stage = document.getElementById("reader-stage");
+    var title = document.getElementById("reader-title");
+    var count = document.getElementById("reader-count");
+    var full = document.getElementById("reader-full");
+    var foot = document.getElementById("reader-foot");
+    var story = null, view = 0, lastFocus = null, opener = null;
+
+    // Two-page portrait stories show as a spread on wide, landscape screens.
+    function spreads() {
+      return window.innerWidth >= 900 && window.innerWidth > window.innerHeight;
+    }
+    function views(s) {
+      var portrait = s.size[1] > s.size[0];
+      if (spreads() && portrait && s.pages.length === 2) return [s.pages];
+      return s.pages.map(function (p) { return [p]; });
+    }
+    function render(dir) {
+      var v = views(story);
+      view = Math.max(0, Math.min(view, v.length - 1));
+      var pages = v[view];
+      stage.style.setProperty("--dir", (dir || 0) * 24 + "px");
+      stage.className = "stage" + (pages.length > 1 ? " spread" : "");
+      stage.innerHTML = '<button type="button" class="nav prev" aria-label="Previous page">←</button>' +
+        pages.map(function (p, i) {
+          return '<img src="comics/' + p + '.jpg" alt="' + story.title + ", page " + (story.pages.indexOf(p) + 1) + '" width="' + story.size[0] + '" height="' + story.size[1] + '">';
+        }).join("") +
+        '<button type="button" class="nav next" aria-label="Next page">→</button>';
+      stage.querySelector(".prev").onclick = function () { go(-1); };
+      stage.querySelector(".next").onclick = function () { go(1); };
+      var first = story.pages.indexOf(pages[0]) + 1, last = story.pages.indexOf(pages[pages.length - 1]) + 1;
+      title.textContent = story.title;
+      count.textContent = story.pages.length > 1 ? (first === last ? first : first + "–" + last) + " / " + story.pages.length : "";
+      full.href = "comics/" + pages[0] + ".jpg";
+      var idx = STORIES.indexOf(story);
+      var atEnd = view === v.length - 1;
+      var nextStory = STORIES[(idx + 1) % STORIES.length];
+      stage.querySelector(".prev").disabled = view === 0 && idx === 0;
+      foot.innerHTML = atEnd
+        ? '<button type="button" id="reader-next-story">Next: ' + nextStory.title + ' →</button>'
+        : '<button type="button" id="reader-next-page">Next page →</button>';
+      var nb = foot.querySelector("button");
+      nb.onclick = function () { go(1); };
+      // Warm the cache for the next view
+      var nv = v[view + 1] || views(nextStory)[0];
+      nv.forEach(function (p) { var im = new Image(); im.src = "comics/" + p + ".jpg"; });
+    }
+    function go(step) {
+      var v = views(story);
+      var idx = STORIES.indexOf(story);
+      if (view + step >= 0 && view + step < v.length) { view += step; render(step); return; }
+      if (step > 0) open(STORIES[(idx + 1) % STORIES.length].id, 0, true);
+      else if (idx > 0) { var prev = STORIES[idx - 1]; open(prev.id, views(prev).length - 1, true); }
+    }
+    function open(id, startView, fromInside) {
+      var s = STORIES.filter(function (x) { return x.id === id; })[0];
+      if (!s) return close();
+      if (el.hidden) { lastFocus = document.activeElement; }
+      story = s; view = startView || 0;
+      el.hidden = false;
+      document.body.classList.add("reading");
+      render(fromInside ? 1 : 0);
+      if (fromInside) history.replaceState(null, "", "#comics/" + id);
+      document.getElementById("reader-close").focus();
+    }
+    function close() {
+      if (el.hidden) return;
+      el.hidden = true;
+      document.body.classList.remove("reading");
+      stage.innerHTML = "";
+      if (location.hash.indexOf("#comics/") === 0) history.replaceState(null, "", "#comics");
+      if (lastFocus && lastFocus.focus) lastFocus.focus();
+    }
+    document.getElementById("reader-close").onclick = close;
+    document.addEventListener("keydown", function (e) {
+      if (el.hidden) return;
+      if (e.key === "Escape") { e.preventDefault(); close(); }
+      else if (e.key === "ArrowRight") { e.preventDefault(); go(1); }
+      else if (e.key === "ArrowLeft") { e.preventDefault(); go(-1); }
+      else if (e.key === "Tab") {
+        // keep focus inside the reader
+        var f = el.querySelectorAll("button:not([disabled]), a[href]");
+        if (!f.length) return;
+        var a = f[0], z = f[f.length - 1];
+        if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); }
+        else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
+      }
+    });
+    // Swipe left/right on phones
+    var sx = null, sy = null;
+    stage.addEventListener("touchstart", function (e) { if (e.touches.length === 1) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; } }, { passive: true });
+    stage.addEventListener("touchend", function (e) {
+      if (sx === null) return;
+      var dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+      sx = null;
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) go(dx < 0 ? 1 : -1);
+    }, { passive: true });
+    window.addEventListener("resize", function () { if (!el.hidden) render(0); });
+    return { open: open, close: close };
+  })();
+
+  // Tabs: show only the section named in the address; without JavaScript, all sections show.
+  // "#comics/trapito" opens the Comics tab with that story in the reader.
   (function () {
-    var ids = ["publications", "events"];
+    var ids = ["comics", "publications", "events"];
     var menu = document.querySelector("nav.menu");
     document.body.classList.add("tabs-on");
+    var current = null;
     function show(first) {
-      var id = location.hash.slice(1);
+      var parts = location.hash.slice(1).split("/");
+      var id = parts[0];
       if (ids.indexOf(id) < 0) id = ids[0];
+      if (id === "comics" && parts[1]) Reader.open(parts[1]); else Reader.close();
+      var changed = id !== current;
+      current = id;
+      if (!changed && !first) return;
       ids.forEach(function (s) {
         document.getElementById("tab-" + s).classList.toggle("active", s === id);
         var link = menu.querySelector('a[href="#' + s + '"]');
