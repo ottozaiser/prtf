@@ -548,7 +548,12 @@
         var link = menu.querySelector('a[href="#' + s + '"]');
         if (s === id) link.setAttribute("aria-current", "page"); else link.removeAttribute("aria-current");
       });
-      if (!first) window.scrollTo({ top: 0, behavior: "instant" }); // a new tab starts at the top of the page
+      if (!first) {
+        // Bring the new section's title up to just under the sticky menu (never scroll down to it)
+        var sec = document.getElementById("tab-" + id);
+        var target = sec.getBoundingClientRect().top + window.scrollY - menu.offsetHeight - 12;
+        if (window.scrollY > target) window.scrollTo({ top: target, behavior: "instant" });
+      }
     }
     window.addEventListener("hashchange", function () { show(false); });
     show(true);
