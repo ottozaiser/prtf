@@ -548,8 +548,7 @@
         var link = menu.querySelector('a[href="#' + s + '"]');
         if (s === id) link.setAttribute("aria-current", "page"); else link.removeAttribute("aria-current");
       });
-      if (!first && menu.getBoundingClientRect().top < 0) menu.scrollIntoView();
-      else if (!first) window.scrollTo(0, Math.min(window.scrollY, menu.offsetTop));
+      if (!first) window.scrollTo({ top: 0, behavior: "instant" }); // a new tab starts at the top of the page
     }
     window.addEventListener("hashchange", function () { show(false); });
     show(true);
