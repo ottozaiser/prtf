@@ -304,8 +304,8 @@
   var LANG = "en";
   // Comics: the magazine index and the reader. Pages live in comics/, thumbnails in comics/thumbs/.
   var STORIES = [
-    { id: "clandestina", title: "Clandestina", pages: ["clandestina-1", "clandestina-2"], size: [639, 841], kind: "wide", thumb: "clandestina" },
-    { id: "darude", title: "Darude Sandstorm", pages: ["darude-sandstorm-1", "darude-sandstorm-2"], size: [639, 823], kind: "wide", thumb: "darude-sandstorm" },
+    { id: "clandestina", title: "Clandestina", pages: ["clandestina-1", "clandestina-2"], size: [639, 841], kind: "wide", thumb: "clandestina", spread: "clandestina-spread", spreadSize: [1280, 842] },
+    { id: "darude", title: "Darude Sandstorm", pages: ["darude-sandstorm-1", "darude-sandstorm-2"], size: [639, 823], kind: "wide", thumb: "darude-sandstorm", spread: "darude-sandstorm-spread", spreadSize: [1280, 824] },
     { id: "el-pasado", title: "El pasado está lleno y vacío", pages: ["el-pasado-1", "el-pasado-2"], size: [639, 852], kind: "wide wider", thumb: "el-pasado" },
     { id: "sinecdoque", title: "Sinécdoque", pages: ["sinecdoque-1"], size: [1000, 1286] },
     { id: "polilla", title: "La polilla", sub: "Based on a story by Norm Macdonald", pages: ["polilla-1"], size: [1000, 1272] },
@@ -362,6 +362,8 @@
       return window.innerWidth >= 900 && window.innerWidth > window.innerHeight;
     }
     function views(s) {
+      // Clandestina and Darude Sandstorm are drawn across the fold: show the original double page, unbroken
+      if (spreads() && s.spread) return [[s.spread]];
       var portrait = s.size[1] > s.size[0];
       if (spreads() && portrait && s.pages.length === 2) return [s.pages];
       return s.pages.map(function (p) { return [p]; });
@@ -374,12 +376,16 @@
       stage.className = "stage" + (pages.length > 1 ? " spread" : "");
       stage.innerHTML = '<button type="button" class="nav prev" aria-label="' + T("Previous page") + '">←</button>' +
         pages.map(function (p, i) {
+          if (p === story.spread) {
+            return '<img src="comics/' + p + '.jpg" alt="' + story.title + ", " + ({ en: "pages", es: "páginas", fr: "pages" })[LANG] + ' 1–2" width="' + story.spreadSize[0] + '" height="' + story.spreadSize[1] + '">';
+          }
           return '<img src="comics/' + p + '.jpg" alt="' + story.title + ", " + ({ en: "page", es: "página", fr: "page" })[LANG] + " " + (story.pages.indexOf(p) + 1) + '" width="' + story.size[0] + '" height="' + story.size[1] + '">';
         }).join("") +
         '<button type="button" class="nav next" aria-label="' + T("Next page") + '">→</button>';
       stage.querySelector(".prev").onclick = function () { go(-1); };
       stage.querySelector(".next").onclick = function () { go(1); };
       var first = story.pages.indexOf(pages[0]) + 1, last = story.pages.indexOf(pages[pages.length - 1]) + 1;
+      if (pages[0] === story.spread) { first = 1; last = story.pages.length; }
       title.textContent = story.title;
       count.textContent = story.pages.length > 1 ? (first === last ? first : first + "–" + last) + " / " + story.pages.length : "";
       full.href = "comics/" + pages[0] + ".jpg";
